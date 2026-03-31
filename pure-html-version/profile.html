@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEMA - Профиль</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .user-info-text h1 { 
+            margin: 0; 
+            font-size: 1.5rem; 
+        }
+        .user-info-text p { 
+            color: var(--text-muted); 
+            font-size: 0.9rem; 
+            margin-top: 0.5rem; 
+        }
+        .ticket-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .fav-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .fav-card img { 
+            width: 100%; 
+            height: 150px; 
+            object-fit: cover; 
+        }
+        .fav-info { 
+            padding: 1rem; 
+            text-align: center; 
+        }
+        .fav-btn {
+            background: var(--primary);
+            color: black;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            width: 100%;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <a href="index.html">CINEMA</a>
+        </div>
+        <nav id="main-nav">
+            <a href="index.html">Главная</a>
+            <a href="calendar.html">Календарь</a>
+            <a href="about.html">О нас</a>
+            <span id="auth-links">
+                <a href="login.html">Вход</a>
+                <a href="register.html">Регистрация</a>
+            </span>
+            <span id="user-info" style="display: none;">
+                <a href="profile.html" class="active" id="user-name">Профиль</a>
+                <a href="#" id="logout-btn">Выйти</a>
+            </span>
+        </nav>
+    </header>
+
+    <main>
+        <div class="profile-section">
+            <div class="section-title">ЛИЧНЫЙ КАБИНЕТ</div>
+            <div class="profile-header">
+                <div class="user-info-text">
+                    <h1 id="welcome-name">Demo User</h1>
+                    <p id="user-email">demo@cinema.local • Роль: user</p>
+                </div>
+                <button class="btn" style="background: transparent; border: 1px solid var(--border); color: white;" onclick="logout()">Выйти</button>
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <div class="section-title">Мои билеты</div>
+            <div id="tickets-list">
+                <div class="ticket-card">
+                    <div style="font-weight: bold;">Фильм</div>
+                    <div style="color: var(--text-muted); font-size: 0.8rem; margin: 0.4rem 0;">Дата не указана • Hall</div>
+                    <div style="font-size: 0.8rem;">Места: D10 • Статус: reserved</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <div class="section-title">Избранное</div>
+            <div class="movie-grid" id="favorites-list">
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <div class="section-title">Уведомления</div>
+            <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem;">
+                <input type="checkbox" checked> Включить напоминания
+                <select style="background: var(--card-bg); color: white; border: 1px solid var(--border); padding: 0.3rem; border-radius: 4px; margin-left: 1rem;">
+                    <option>За неделю</option>
+                    <option>За день</option>
+                </select>
+            </label>
+            <div style="margin-top: 1.5rem; color: var(--text-muted); font-size: 0.8rem;">Предстоящие уведомления:<br>Пока нечего напоминать.</div>
+        </div>
+    </main>
+
+    <script src="data/movies.js"></script>
+    <script src="data/users.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = getCurrentUser();
+            if (!user) { window.location.href = 'login.html'; return; }
+
+            document.getElementById('welcome-name').textContent = user.name;
+            document.getElementById('user-email').textContent = `${user.email} • Роль: ${user.role}`;
+
+            const favList = document.getElementById('favorites-list');
+            movies.slice(0, 2).forEach(movie => {
+                const card = document.createElement('div');
+                card.className = 'fav-card';
+                card.innerHTML = `
+                    <img src="${movie.poster}">
+                    <div class="fav-info">
+                        <div style="font-size: 0.9rem; font-weight: bold; margin-bottom: 0.5rem;">${movie.titleRu}</div>
+                        <button class="fav-btn">В избранном</button>
+                    </div>
+                `;
+                favList.appendChild(card);
+            });
+        });
+    </script>
+</body>
+</html>

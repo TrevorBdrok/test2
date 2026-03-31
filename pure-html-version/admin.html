@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кинотеатр - Админ-панель</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2rem;
+            background: var(--card-bg);
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background: #374151;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+        }
+        .role-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        .role-admin { background: #fee2e2; color: #991b1b; }
+        .role-staff { background: #fef3c7; color: #92400e; }
+        .role-user { background: #dcfce7; color: #166534; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <a href="index.html" style="color: white; font-size: 1.5rem; font-weight: bold; text-decoration: none;">КИНО+</a>
+        </div>
+        <nav id="main-nav">
+            <a href="index.html">Главная</a>
+            <a href="calendar.html">Календарь</a>
+            <a href="about.html">О нас</a>
+            <span id="auth-links">
+                <a href="login.html">Вход</a>
+                <a href="register.html">Регистрация</a>
+            </span>
+            <span id="user-info" style="display: none;">
+                <a href="profile.html" id="user-name">Профиль</a>
+                <a href="#" id="logout-btn">Выход</a>
+            </span>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Админ-панель</h1>
+        <p>Управление пользователями и сотрудниками</p>
+
+        <table id="users-table">
+            <thead>
+                <tr>
+                    <th>Имя</th>
+                    <th>Email</th>
+                    <th>Роль</th>
+                    <th>Билеты</th>
+                </tr>
+            </thead>
+            <tbody id="users-body">
+                <!-- Пользователи -->
+            </tbody>
+        </table>
+    </main>
+
+    <script src="data/movies.js"></script>
+    <script src="data/users.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = getCurrentUser();
+            if (!user || (user.role !== 'admin' && user.role !== 'staff')) {
+                alert('Доступ запрещен');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const allUsers = JSON.parse(localStorage.getItem('users')) || users;
+            const body = document.getElementById('users-body');
+
+            allUsers.forEach(u => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${u.name}</td>
+                    <td>${u.email}</td>
+                    <td><span class="role-badge role-${u.role}">${u.role.toUpperCase()}</span></td>
+                    <td>${u.tickets ? u.tickets.length : 0} шт.</td>
+                `;
+                body.appendChild(tr);
+            });
+        });
+    </script>
+</body>
+</html>

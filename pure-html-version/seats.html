@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEMA - Выбор места</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding-top: 5vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            text-align: left;
+            padding: 0 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .session-info {
+            color: #888;
+            font-size: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .screen-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 4rem;
+            perspective: 1000px;
+        }
+
+        .screen {
+            width: 80%;
+            height: 50px;
+            background: #374151;
+            border-radius: 0 0 50% 50% / 0 0 100% 100%;
+            box-shadow: 0 15px 30px rgba(59, 130, 246, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.8rem;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            font-size: 0.9rem;
+            color: #fff;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .hall-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10vh;
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .seat-box {
+            width: 35px;
+            height: 35px;
+            background: #1c1c1c;
+            border: 1px solid #2d2d2d;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            color: #444;
+        }
+
+        .seat-box:hover:not(.occupied) {
+            border-color: var(--primary);
+            background: #252525;
+        }
+
+        .seat-box.selected {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: black;
+        }
+
+        .seat-box.occupied {
+            background: #0a0a0a;
+            border-color: #1a1a1a;
+            color: transparent;
+            cursor: not-allowed;
+            opacity: 0.3;
+        }
+
+        .pay-panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #1c1c1c;
+            padding: 1.5rem 4%;
+            display: none;
+            justify-content: center;
+            border-top: 1px solid #2d2d2d;
+            box-sizing: border-box;
+            z-index: 1000;
+        }
+
+        .pay-content {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 id="movie-name">Загрузка...</h1>
+        <div class="session-info" id="session-details"></div>
+
+        <div class="screen-container">
+            <div class="screen">ЭКРАН</div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item"><div class="dot" style="background: #1c1c1c; border: 1px solid #2d2d2d;"></div> Свободно</div>
+            <div class="legend-item"><div class="dot" style="background: var(--primary);"></div> Выбрано</div>
+            <div class="legend-item"><div class="dot" style="background: #ef4444; opacity: 0.5;"></div> Занято</div>
+        </div>
+
+        <div class="hall-container" id="hall-grid">
+            <!--JS-->
+        </div>
+    </div>
+
+    <div class="pay-panel" id="pay-panel">
+        <div class="pay-content">
+            <div>
+                <div style="color: #888; font-size: 0.8rem;">ВЫБРАНО МЕСТ: <span id="count">0</span></div>
+                <div style="font-size: 1.5rem; font-weight: bold;"><span id="total">0</span>₽</div>
+            </div>
+            <button class="btn" style="padding: 1rem 3rem;" onclick="goToPayment()">Оплатить</button>
+        </div>
+    </div>
+
+    <script src="data/movies.js"></script>
+    <script src="data/sessions.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const sid = params.get('sessionId') || 's1';
+            const session = sessions.find(s => s.id === sid);
+            const movie = movies.find(m => m.id === session.movieId);
+
+            document.getElementById('movie-name').textContent = movie.titleRu;
+            document.getElementById('session-details').textContent = `${session.date} • ${session.time} • ${session.hall} • ${session.price}₽`;
+
+            const grid = document.getElementById('hall-grid');
+            const selectedSeats = new Set();
+
+            // Создаем 6 рядов по 10 мест
+            for (let r = 1; r <= 6; r++) {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'row';
+                const rowLetter = String.fromCharCode(64 + r);
+
+                for (let c = 1; c <= 10; c++) {
+                    const seatId = `${rowLetter}${c}`;
+                    const seat = document.createElement('div');
+                    seat.className = 'seat-box';
+                    seat.textContent = seatId;
+
+                    if (session.bookedSeats.includes(seatId)) {
+                        seat.classList.add('occupied');
+                    } else {
+                        seat.onclick = () => {
+                            if (seat.classList.contains('selected')) {
+                                seat.classList.remove('selected');
+                                selectedSeats.delete(seatId);
+                            } else {
+                                seat.classList.add('selected');
+                                selectedSeats.add(seatId);
+                            }
+                            updatePanel();
+                        };
+                    }
+                    rowDiv.appendChild(seat);
+                }
+                grid.appendChild(rowDiv);
+            }
+
+            function updatePanel() {
+                const panel = document.getElementById('pay-panel');
+                if (selectedSeats.size > 0) {
+                    panel.style.display = 'flex';
+                    document.getElementById('count').textContent = selectedSeats.size;
+                    document.getElementById('total').textContent = selectedSeats.size * session.price;
+                } else {
+                    panel.style.display = 'none';
+                }
+            }
+
+            window.goToPayment = () => {
+                if (!getCurrentUser()) {
+                    alert('Войдите в аккаунт для покупки');
+                    location.href = 'login.html';
+                    return;
+                }
+                const booking = {
+                    sessionId: session.id,
+                    seats: Array.from(selectedSeats),
+                    totalPrice: selectedSeats.size * session.price
+                };
+                sessionStorage.setItem('tempBooking', JSON.stringify(booking));
+                location.href = 'payment.html';
+            };
+        });
+    </script>
+</body>
+</html>

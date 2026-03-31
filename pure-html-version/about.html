@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEMA - О нас</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .about-container {
+            max-width: 900px;
+            margin: 4rem auto;
+            padding: 0 2rem;
+        }
+        
+        .about-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+        
+        .about-header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--gold);
+        }
+        
+        .about-header p {
+            color: var(--gray);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .about-section {
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: var(--dark-gray);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .about-section h2 {
+            color: var(--gold);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+        
+        .about-section p {
+            color: #ccc;
+            line-height: 1.8;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .feature-card {
+            background: var(--black);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .feature-card h3 {
+            color: var(--white);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .feature-card p {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .tech-item {
+            background: var(--black);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--gold);
+            border: 1px solid var(--border-color);
+        }
+        
+        .contact-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+        
+        .contact-item {
+            text-align: center;
+        }
+        
+        .contact-item strong {
+            display: block;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+        
+        .contact-item span {
+            color: #ccc;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><a href="index.html">CINEMA</a></div>
+        <nav id="main-nav">
+            <a href="index.html">Главная</a>
+            <a href="calendar.html">Календарь</a>
+            <a href="about.html" class="active">О нас</a>
+            <span id="auth-links"><a href="login.html">Вход</a></span>
+            <span id="user-info" style="display: none;"><a href="profile.html" id="user-name">Профиль</a><a href="#" id="logout-btn">Выйти</a></span>
+        </nav>
+    </header>
+
+    <main>
+        <div class="about-container">
+            <div class="about-header">
+                <h1>О НАС</h1>
+                <p>Современная система онлайн-бронирования билетов в кинотеатр, созданная с любовью к кино и технологиям</p>
+            </div>
+
+            <div class="about-section">
+                <h2>Наша миссия</h2>
+                <p>Мы верим, что поход в кино — это особенное событие, которое начинается еще до входа в кинозал. Наша цель сделать процесс бронирования билетов максимально простым, быстрым и приятным. Мы стремимся соединить зрителей с лучшими фильмами, предоставляя удобный сервис для всей семьи.</p>
+            </div>
+
+            <div class="about-section">
+                <h2>Что мы предлагаем</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <h3>Широкий выбор фильмов</h3>
+                        <p>От блокбастеров и супергеройских фильмов до авторского кино и документальных лент</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Интерактивный выбор мест</h3>
+                        <p>Наглядная схема кинозала с возможностью выбора лучших мест прямо с экрана</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Быстрая регистрация</h3>
+                        <p>Создание аккаунта за одну минуту и удобный вход в личный кабинет</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>История бронирований</h3>
+                        <p>Все ваши билеты и заказы всегда под рукой в личном кабинете</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Удобная навигация</h3>
+                        <p>Поиск фильмов по жанрам, датам и времени сеансов</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Безопасная оплата</h3>
+                        <p>Защищенная система оплаты банковскими картами</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="about-section">
+                <h2>Технологии</h2>
+                <p>Наш проект построен на современных веб-технологиях, обеспечивающих быстродействие, надежность и удобство использования:</p>
+                <div class="tech-stack">
+                    <span class="tech-item">HTML5</span>
+                    <span class="tech-item">CSS3</span>
+                    <span class="tech-item">JavaScript ES6+</span>
+                    <span class="tech-item">LocalStorage API</span>
+                    <span class="tech-item">CSS Grid</span>
+                    <span class="tech-item">Flexbox</span>
+                    <span class="tech-item">Responsive Design</span>
+                </div>
+            </div>
+
+            <div class="about-section">
+                <h2>Контакты</h2>
+                <p>Мы всегда рады помочь и ответить на ваши вопросы. Свяжитесь с нами удобным для вас способом:</p>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <strong>Служба поддержки</strong>
+                        <span>support@cinema.local</span>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Техническая поддержка</strong>
+                        <span>tech@cinema.local</span>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Рабочие часы</strong>
+                        <span>Ежедневно 9:00 - 22:00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="data/users.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

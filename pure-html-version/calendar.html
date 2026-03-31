@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEMA - Календарь</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .label-cal { 
+            font-size: 0.7rem; 
+            color: var(--gold); 
+            letter-spacing: 0.2em; 
+            text-transform: uppercase; 
+            font-weight: bold; 
+            margin-bottom: 0.5rem; 
+        }
+        .title-cal { 
+            font-size: 2rem; 
+            font-weight: bold; 
+            margin: 0 0 1.5rem 0; 
+        }
+        .search-cal { 
+            width: 100%; 
+            max-width: 400px; 
+            background: var(--dark-gray); 
+            border: 1px solid var(--border-color); 
+            padding: 0.8rem 1.2rem; 
+            border-radius: 12px; 
+            color: white; 
+            outline: none; 
+            margin-bottom: 2rem; 
+        }
+        
+        .grid-cal { 
+            display: grid; 
+            grid-template-columns: repeat(7, 1fr); 
+            gap: 10px; 
+        }
+        .day-cell { 
+            background: var(--dark-gray); 
+            border: 1px solid var(--border-color); 
+            aspect-ratio: 1.6/1; 
+            padding: 12px; 
+            border-radius: 12px; 
+            position: relative; 
+            cursor: pointer; 
+            transition: 0.2s; 
+        }
+        .day-cell.muted { 
+            opacity: 0.2; 
+        }
+        .day-cell.today { 
+            border-color: #f97316; 
+        }
+        .day-num { 
+            font-size: 0.8rem; 
+            font-weight: bold; 
+            color: var(--gray); 
+        }
+        .day-mark { 
+            width: 4px; 
+            height: 4px; 
+            background: var(--gold); 
+            border-radius: 50%; 
+            position: absolute; 
+            bottom: 12px; 
+            left: 12px; 
+        }
+        
+        .modal-mini { 
+            background: var(--dark-gray); 
+            border-radius: 24px; 
+            padding: 2rem; 
+            border: 1px solid var(--border-color); 
+            width: 100%; 
+            max-width: 700px; 
+            position: relative; 
+        }
+        .grid-day-films { 
+            display: flex; 
+            gap: 1.5rem; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+        }
+        .card-day-film { 
+            background: var(--dark-gray); 
+            border-radius: 16px; 
+            border: 1px solid var(--border-color); 
+            width: 280px; 
+            overflow: hidden; 
+            padding-bottom: 1rem; 
+        }
+        .card-day-img { 
+            width: 100%; 
+            height: 160px; 
+            object-fit: cover; 
+        }
+        .card-day-body { 
+            padding: 1rem; 
+        }
+        .card-day-title { 
+            font-weight: bold; 
+            font-size: 1.1rem; 
+            margin-bottom: 1rem; 
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><a href="index.html">CINEMA</a></div>
+        <nav id="main-nav">
+            <a href="index.html">Главная</a>
+            <a href="calendar.html" class="active">Календарь</a>
+            <a href="about.html">О нас</a>
+            <span id="auth-links"><a href="login.html">Вход</a></span>
+            <span id="user-info" style="display: none;"><a href="profile.html" id="user-name">Профиль</a><a href="#" id="logout-btn">Выйти</a></span>
+        </nav>
+    </header>
+
+    <main>
+        <div class="label-cal">CALENDAR</div>
+        <h1 class="title-cal">март 2026 г.</h1>
+        <input type="text" class="search-cal" placeholder="Поиск в календаре...">
+        <div class="grid-cal" id="cal-grid"></div>
+    </main>
+
+    <div class="modal-bg" id="day-modal">
+        <div class="modal-mini">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2 id="m-day-title" style="margin: 0;"></h2>
+                <button onclick="closeModal()" class="btn" style="background: #2d2d2d; color: var(--gray);">Закрыть</button>
+            </div>
+            <div class="grid-day-films" id="m-day-list"></div>
+        </div>
+    </div>
+
+    <script src="data/movies.js"></script>
+    <script src="data/users.js"></script>
+    <script src="data/sessions.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const grid = document.getElementById('cal-grid');
+        const days = [23,24,25,26,27,28, 1,2,3,4,5,6,7, 8,9,10,11,12,13,14, 15,16,17,18,19,20,21, 22,23,24,25,26,27,28, 29,30,31, 1,2,3,4,5];
+        
+        function openDay(num, sess) {
+            document.getElementById('m-day-title').textContent = `Фильмы на ${num} марта`;
+            document.getElementById('m-day-list').innerHTML = sess.map(s => {
+                const f = movies.find(m => m.id === s.movieId);
+                return `<div class="card-day-film"><img src="${f.poster}" class="card-day-img"><div class="card-day-body"><div class="card-day-title">${f.titleRu}</div><div style="display:flex;gap:0.5rem"><button class="btn" style="flex:1;background:#2d2d2d;color:var(--gray)" onclick="location.href='index.html'">Инфо</button><button class="btn" style="flex:1" onclick="location.href='seats.html?sessionId=${s.id}'">Билет</button></div></div></div>`;
+            }).join('');
+            document.getElementById('day-modal').style.display = 'flex';
+        }
+        function closeModal() { document.getElementById('day-modal').style.display = 'none'; }
+
+        days.forEach((n, i) => {
+            const cell = document.createElement('div');
+            cell.className = 'day-cell';
+            const isMar = i >= 6 && i <= 36;
+            if (!isMar) cell.classList.add('muted');
+            if (n === 31 && isMar) cell.classList.add('today');
+            cell.innerHTML = `<div class="day-num">${n}</div>`;
+            if (n === 31 && isMar) {
+                cell.innerHTML += `<div class="day-mark"></div>`;
+                const ds = sessions.filter(s => s.date === '2026-03-31');
+                cell.onclick = () => openDay(31, ds);
+            }
+            grid.appendChild(cell);
+        });
+    </script>
+</body>
+</html>

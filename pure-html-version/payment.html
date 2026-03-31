@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEMA - Оплата</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #0a0a0a;
+        }
+        .close-payment {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #2d2d2d;
+            border: none;
+            color: #888;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="payment-card">
+        <button class="close-payment" onclick="location.href='index.html'">✕</button>
+        <h2 style="margin-bottom: 2rem;">Оплата</h2>
+        
+        <form id="payment-form">
+            <div class="form-group">
+                <input type="text" placeholder="Номер карты" required>
+            </div>
+            
+            <div style="display: flex; gap: 1rem;">
+                <div class="form-group" style="flex: 1;">
+                    <input type="text" placeholder="MM/YY" required>
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <input type="text" placeholder="CVC" required maxlength="3">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn" style="width: 100%; padding: 1.2rem; margin-top: 1rem; border-radius: 12px; font-size: 1rem;">
+                Оплатить <span id="pay-amount"></span>₽
+            </button>
+        </form>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const bookingData = JSON.parse(sessionStorage.getItem('tempBooking'));
+            if (!bookingData) {
+                location.href = 'index.html';
+                return;
+            }
+            document.getElementById('pay-amount').textContent = bookingData.totalPrice;
+
+            document.getElementById('payment-form').onsubmit = (e) => {
+                e.preventDefault();
+                alert('Оплата прошла успешно!');
+                
+                const user = getCurrentUser();
+                if (user) {
+                    const allUsers = JSON.parse(localStorage.getItem('users'));
+                    const uIdx = allUsers.findIndex(u => u.id === user.id);
+                    allUsers[uIdx].tickets.push({
+                        id: 'T' + Date.now(),
+                        movieTitle: 'Дюна / Матрица', 
+                        date: '2026-03-31',
+                        time: '18:00',
+                        seats: bookingData.seats,
+                        price: bookingData.totalPrice
+                    });
+                    localStorage.setItem('users', JSON.stringify(allUsers));
+                    localStorage.setItem('currentUser', JSON.stringify(allUsers[uIdx]));
+                }
+                
+                sessionStorage.removeItem('tempBooking');
+                location.href = 'profile.html';
+            };
+        });
+    </script>
+</body>
+</html>
